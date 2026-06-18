@@ -1,14 +1,55 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function Fees() {
-  const [fees, setFees] = useState([
-    { id: 1, name: "Rahul", amount: 5000 },
-    { id: 2, name: "Priya", amount: 4500 },
-    { id: 3, name: "Aman", amount: 3000 },
-  ]);
+  const [studentName, setStudentName] =
+    useState("");
 
-  const [studentName, setStudentName] = useState("");
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] =
+    useState("");
+
+  const [fees, setFees] = useState([]);
+
+  useEffect(() => {
+    const savedFees = JSON.parse(
+      localStorage.getItem("fees") || "[]"
+    );
+
+    setFees(savedFees);
+  }, []);
+
+  const addFee = () => {
+    if (!studentName || !amount) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    const savedFees = JSON.parse(
+      localStorage.getItem("fees") || "[]"
+    );
+
+    const newFee = {
+      studentName,
+      amount,
+      date: new Date().toLocaleDateString(),
+    };
+
+    const updatedFees = [
+      ...savedFees,
+      newFee,
+    ];
+
+    localStorage.setItem(
+      "fees",
+      JSON.stringify(updatedFees)
+    );
+
+    setFees(updatedFees);
+
+    alert("Fee Added Successfully");
+
+    setStudentName("");
+    setAmount("");
+  };
 
   return (
     <div style={{ padding: "20px" }}>
@@ -18,68 +59,59 @@ function Fees() {
         type="text"
         placeholder="Student Name"
         value={studentName}
-        onChange={(e) => setStudentName(e.target.value)}
-        style={{
-          padding: "8px",
-          marginRight: "10px",
-        }}
+        onChange={(e) =>
+          setStudentName(e.target.value)
+        }
       />
 
       <input
         type="number"
-        placeholder="Fee Amount"
+        placeholder="Amount"
         value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        style={{
-          padding: "8px",
-          marginRight: "10px",
-        }}
+        onChange={(e) =>
+          setAmount(e.target.value)
+        }
+        style={{ marginLeft: "10px" }}
       />
 
       <button
-        onClick={() => {
-          setFees([
-            ...fees,
-            {
-              id: fees.length + 1,
-              name: studentName,
-              amount: amount,
-            },
-          ]);
-
-          setStudentName("");
-          setAmount("");
-        }}
-        style={{
-          padding: "8px 15px",
-          cursor: "pointer",
-        }}
+        onClick={addFee}
+        style={{ marginLeft: "10px" }}
       >
-        Add Fee
+        Save Fee
       </button>
 
-      {fees.map((fee) => (
-        <div
-          key={fee.id}
-          style={{
-            border: "1px solid white",
-            padding: "15px",
-            marginTop: "15px",
-            borderRadius: "8px",
-          }}
-        >
-          <h3>{fee.name}</h3>
-          <p>Fees: ₹{fee.amount}</p>
+      <hr />
 
-          <button
-            onClick={() =>
-              setFees(fees.filter((item) => item.id !== fee.id))
-            }
-          >
-            Delete
-          </button>
-        </div>
-      ))}
+      <h2>Fee History</h2>
+
+      <table
+        border="1"
+        cellPadding="10"
+        style={{
+          borderCollapse: "collapse",
+          marginTop: "20px",
+          width: "100%",
+        }}
+      >
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {fees.map((fee, index) => (
+            <tr key={index}>
+              <td>{fee.studentName}</td>
+              <td>₹{fee.amount}</td>
+              <td>{fee.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

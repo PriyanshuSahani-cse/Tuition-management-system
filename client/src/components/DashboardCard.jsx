@@ -2,14 +2,17 @@ function DashboardCard({ title, value }) {
   return (
     <div
       style={{
-        border: "1px solid white",
+        border: "1px solid #ddd",
+        borderRadius: "12px",
         padding: "20px",
-        borderRadius: "10px",
-        width: "220px",
+        minWidth: "220px",
+        boxShadow:
+          "0px 2px 10px rgba(0,0,0,0.1)",
       }}
     >
-      <h2>{title}</h2>
-      <h3>{value}</h3>
+      <h3>{title}</h3>
+
+      <h1>{value}</h1>
     </div>
   );
 }
